@@ -1,0 +1,13 @@
+bin/
+obj/
+App_Data/*.db*
+!App_Data/smart-follow-up.db
+App_Data/keys/
+App_Data/*.bak
+__pycache__/
+*.pyc
+.vs/
+.env
+.env.*
+appsettings.Local.json
+*.user
