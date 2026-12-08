@@ -1,0 +1,24 @@
+@*
+إدارة السجلات والعلاقات: يبني الحقول من Model.Fields ويعيد POST إلى معالج الإدارة.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page "/Admin"
+@model SmartFollowUp.Pages.AdminModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>إدارة النظام</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/></head><body>
+<header class="topbar"><a href="/">→ لوحة المتابعة</a><span>@User.Identity?.Name · مدير النظام</span></header>
+<main class="page-section"><div class="page-heading"><div><p class="eyebrow">إدارة المنصة</p><h1>@SmartFollowUp.Pages.AdminModel.Tabs[Model.Kind]</h1><p class="muted">الأقسام ← المقررات ← ربط المدرسين ← الشعب ← تسجيل الطلاب</p></div></div>
+<nav style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">@foreach(var tab in SmartFollowUp.Pages.AdminModel.Tabs){<a href="/Admin?Kind=@tab.Key" class="@(Model.Kind==tab.Key?"primary":"secondary")">@tab.Value</a>}</nav>
+@if(Model.Notice is not null){<p role="status" class="badge success">@Model.Notice</p>}
+@if(Model.Kind=="users" || Model.Kind=="permissions"){
+<details class="panel" style="margin-bottom:20px"><summary>دليل الأدوار والصلاحيات</summary><p>الطالب: عرض مقرراته ودرجاته. عضو هيئة التدريس: عرض شعبه ومتابعة الأداء فقط. المرشد: المتابعة الأكاديمية. مدير النظام وحده: إضافة الاختبارات والتقييمات ورصد وتعديل الدرجات، وإدارة الحسابات والبيانات والعلاقات.</p><p>لا يمكن منح صلاحيات الرصد وإنشاء التقييمات لبقية الأدوار. تغيير الدور يُلغي صلاحية الجلسة السابقة عند الطلب التالي.</p></details>}
+<section class="panel" style="margin-bottom:24px"><h2>@(Model.EditId>0?"تعديل السجل":"إضافة سجل")</h2><form method="post" class="form-panel" style="padding:0"><input type="hidden" asp-for="Kind"/><input type="hidden" asp-for="EditId"/><div asp-validation-summary="All" role="alert" style="color:#b52a39"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px">
+@foreach(var field in Model.Fields){<label>@field.Label
+@if(field.Options is not null){<select name="Values[@field.Key]" required><option value="">اختر...</option>@foreach(var option in field.Options){<option value="@option.Key" selected="@(Model.Values.GetValueOrDefault(field.Key)==option.Key)">@option.Value</option>}</select>}
+else {<input name="Values[@field.Key]" type="@field.Type" value="@(field.Type=="password"?"":Model.Values.GetValueOrDefault(field.Key))" required="@field.Required" maxlength="200" autocomplete="@(field.Type=="password"?"new-password":"off")"/>}
+</label>}
+</div><div><button class="primary" type="submit">حفظ البيانات</button> <a class="secondary" href="/Admin?Kind=@Model.Kind">إلغاء / سجل جديد</a></div></form></section>
+<section class="panel table-panel"><div class="panel-head"><h2>السجلات الحالية (@Model.Rows.Count)</h2></div><div class="table-wrap"><table><thead><tr>@foreach(var f in Model.Fields.Where(f=>f.Key!="Password")){<th>@f.Label</th>}<th>الإجراء</th></tr></thead><tbody>
+@foreach(var row in Model.Rows){<tr>@foreach(var f in Model.Fields.Where(f=>f.Key!="Password")){<td>@Model.Display(f,row.GetValueOrDefault(f.Key,""))</td>}<td><a href="/Admin?Kind=@Model.Kind&EditId=@row["Id"]">تعديل</a></td></tr>}
+</tbody></table></div>@if(Model.Rows.Count==0){<p style="padding:20px">لا توجد سجلات بعد. استخدم النموذج لإضافة أول سجل.</p>}</section></main></body></html>

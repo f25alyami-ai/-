@@ -1,0 +1,16 @@
+@*
+نموذج إنشاء تقييم: العنوان والنوع والتاريخ والدرجة القصوى والوزن.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page "/Courses/{id:int}/Assessments/New"
+@model SmartFollowUp.Pages.AssessmentModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>إضافة تقييم</title><link rel="stylesheet" href="~/css/site.css"/></head><body><main class="page-section">
+<a href="/Courses/@RouteData.Values["id"]">→ العودة للمقرر</a><div class="page-heading"><div><h1>إضافة اختبار أو تقييم</h1><p>@Model.CourseName</p></div></div>
+<form method="post" class="panel form-panel" style="max-width:650px"><div asp-validation-summary="All" role="alert" style="color:#b52a39"></div>
+<label>عنوان التقييم<input asp-for="Title" class="search" required maxlength="150"/></label>
+<label>نوع التقييم<select asp-for="Type"><option value="quiz">اختبار قصير</option><option value="midterm">اختبار منتصف الفصل</option><option value="final">اختبار نهائي</option><option value="assignment">واجب</option><option value="project">مشروع</option></select></label>
+<label>تاريخ التقييم<input asp-for="Date" type="date" class="search" required/></label>
+<label>الدرجة القصوى<input asp-for="MaxScore" type="number" min="0.01" max="10000" step="0.01" class="search" required/></label>
+<label>الوزن من درجة المقرر (%)<input asp-for="Weight" type="number" min="0.01" max="100" step="0.01" class="search" required/></label>
+<button class="primary" type="submit">حفظ التقييم وإدخال الدرجات</button></form></main></body></html>

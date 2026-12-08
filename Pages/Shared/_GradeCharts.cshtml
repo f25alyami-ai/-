@@ -1,0 +1,14 @@
+@*
+جزء عرض مشترك يرسم متوسط نسب الدرجات لكل شعبة من Model.GradeCharts.
+عرض الشريط يعبر عن نسبة بين 0 و100؛ البيانات نصوص وأرقام وليست صورة ثابتة.
+حركة النمو تُنفذ في site.js عند دخول الشريط إلى مساحة العرض.
+*@
+@model SmartFollowUp.Pages.IndexModel
+<article class="panel grade-chart-panel">
+<div class="panel-head"><div><p class="eyebrow">من الدرجات المرصودة</p><h2>متوسط نسب الدرجات حسب الشعبة</h2><p>متوسط حسابي لنسب التقييمات من 0 إلى 100%؛ يستبعد الدرجات غير المرصودة، وليس المعدل التراكمي.</p></div></div>
+@if(!Model.GradeCharts.Any()){<p class="muted">سيظهر الرسم عند رصد درجات ضمن نطاق حسابك.</p>}
+@foreach(var item in Model.GradeCharts){
+<div class="grade-chart-row"><div class="grade-chart-label"><span>@item.Label <small>@item.Count درجات مرصودة</small></span><strong>@item.Average.ToString("0.#")%</strong></div>
+<div class="grade-chart-track" role="meter" aria-label="متوسط @item.Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@item.Average.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)"><span class="grade-chart-fill" style="width:@(item.Average.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture))%"></span></div></div>
+}
+</article>

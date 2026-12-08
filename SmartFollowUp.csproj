@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- مشروع ويب ASP.NET؛ يحدد إطار التشغيل ويتيح تنبيهات القيم الفارغة والاستيرادات الشائعة. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- مزود الاتصال بخادم SQL Server (الخط LTS الداعم لـ .NET 9)؛ ينفذ المشروع الاستعلامات مباشرة دون Entity Framework. -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+    <!-- للقراءة فقط من قاعدة SQLite القديمة في أداة النقل (الخيار migrate-sqlite)؛ يمكن حذف الحزمة بعد انتهاء النقل. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.9" />
+  </ItemGroup>
+
+</Project>

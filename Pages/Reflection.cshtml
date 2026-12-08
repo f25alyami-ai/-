@@ -1,0 +1,29 @@
+@*
+عرض الانعكاس والمحادثة والخطة؛ النماذج تحفظ الردود والخطوات والتقدم بمعالجات مستقلة.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page "/Reflections/{id:int}"
+@model SmartFollowUp.Pages.ReflectionModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>تفاصيل الانعكاس والتواصل</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/></head><body>
+<header class="topbar"><a href="/#reflections">→ العودة إلى الانعكاسات</a><span>@User.Identity?.Name</span></header>
+<main class="page-section"><div class="page-heading"><div><p class="eyebrow">متابعة وحلول أكاديمية</p><h1>@Model.StudentName</h1><p>@Model.Course · @Model.Title</p></div><span class="badge neutral">@Model.Level</span></div>
+@if(Model.Notice is not null){<p role="status" class="badge success">@Model.Notice</p>}
+<div class="reflection-layout"><div><article class="panel"><h2>انعكاس الطالب</h2><small>@Model.Date UTC</small><p style="white-space:pre-wrap;overflow-wrap:anywhere">@Model.Reason</p></article>
+<section class="panel" style="margin-top:20px"><h2>المحادثة والحلول المقترحة</h2>
+@if(Model.Replies.Count==0){<p class="muted">لم تبدأ المحادثة بعد.</p>}
+<div class="reflection-messages">@foreach(var reply in Model.Replies){<article class="reflection-message @(reply.IsTeacher?"teacher":"student")"><strong>@reply.Name · @(reply.IsTeacher?"عضو هيئة التدريس":"الطالب")</strong><small>@reply.Date UTC</small><p>@reply.Body</p></article>}</div>
+</section>
+@if(Model.CanReply){<form method="post" class="panel form-panel" style="margin-top:20px"><div asp-validation-summary="All" role="alert"></div><label asp-for="Body">@(User.IsInRole("instructor")?"الرد والحلول المقترحة للطالب":"ردك على عضو هيئة التدريس")</label><textarea asp-for="Body" required maxlength="4000"></textarea><p class="muted">سيصل إشعار داخل المنصة إلى الطرف الآخر بعد إرسال الرد.</p><button type="submit" class="primary">إرسال الرد والإشعار</button></form>}
+</div><div class="reflection-plan"><section class="panel" style="margin-top:24px"><h2>خطة تحسين الأداء</h2><p class="muted">خطوات يومية أو أسبوعية أو شهرية بتاريخ مستهدف. كل خطوة تخص الفترة المحددة ولا تتكرر تلقائيًا. حالة الإنجاز حسب آخر تسجيل للطالب.</p>
+@if(User.IsInRole("student")){<a class="secondary" href="/Assistant?CourseId=@Model.SectionId">تحليل خطتي وتقدمي في المساعد الأكاديمي</a>}
+@if(!Model.CanReply){<p class="badge neutral">عرض فقط — المقترحات والخطة والتقدم</p>}
+<p><strong>@Model.Steps.Count(s=>s.Done) / @Model.Steps.Count</strong> خطوات منجزة</p>
+@if(Model.Steps.Count>0){<progress max="@Model.Steps.Count" value="@Model.Steps.Count(s=>s.Done)" aria-label="نسبة إنجاز خطوات الخطة" style="width:100%"></progress>}else{<p>لم تُضف خطوات بعد.</p>}
+@foreach(var step in Model.Steps){<article class="panel" style="margin-top:16px"><h3 style="overflow-wrap:anywhere">@step.Title</h3><p class="muted">@SmartFollowUp.Pages.ReflectionModel.PeriodLabel(step.Period) · الموعد المستهدف @step.DueDate · أضافها @step.Creator</p><span class="badge @(step.Done?"success":"neutral")">@(step.Done?"منجز":step.Recorded?"غير منجز":"لم يسجل تقدم")</span>
+@if(User.IsInRole("student")){<form method="post" asp-page-handler="Progress" class="form-panel"><input type="hidden" name="stepId" value="@step.Id"/><label>هل أنجزت الخطوة؟<select name="done" required><option value="1" selected="@step.Done">نعم، منجزة</option><option value="0" selected="@(!step.Done)">لا، غير منجزة</option></select></label><label>تقدمك والصعوبات التي واجهتها<textarea name="note" maxlength="2000"></textarea></label><button type="submit" class="primary">تسجيل التقدم</button></form>}
+</article>}
+</section>
+@if(Model.CanReply){<form method="post" asp-page-handler="Step" class="panel form-panel" style="margin-top:20px"><h2>إضافة خطوة للخطة المشتركة</h2><label>الخطوة المطلوبة<input name="stepTitle" required maxlength="500"/></label><label>نوع الخطة<select name="period"><option value="daily">يومية</option><option value="weekly">أسبوعية</option><option value="monthly">شهرية</option></select></label><label>الموعد المستهدف<input name="dueDate" type="date" required/></label><button class="primary" type="submit">إضافة الخطوة</button></form>}
+<section class="panel" style="margin-top:20px"><h2>سجل تقدم الطالب</h2>@if(Model.ProgressHistory.Count==0){<p class="muted">لم يسجل الطالب تقدمًا بعد.</p>}@foreach(var entry in Model.ProgressHistory){<article class="focus-item"><div><strong>@entry.StepTitle · @(entry.Done?"منجز":"غير منجز")</strong><small> · @entry.Date UTC</small><p style="white-space:pre-wrap;overflow-wrap:anywhere">@entry.Note</p></div></article>}</section>
+</div></div></main></body></html>

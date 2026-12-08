@@ -1,0 +1,16 @@
+@*
+نموذج رصد الدرجات: أسماء الحقول Scores[رقم الطالب] تطابق قاموس الخادم.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page "/Assessments/{id:int}/Grades"
+@model SmartFollowUp.Pages.GradesModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>رصد الدرجات</title><link rel="stylesheet" href="~/css/site.css"/></head><body><main class="page-section">
+<a href="/Courses/@Model.SectionId">→ العودة للمقرر</a><div class="page-heading"><div><h1>رصد الدرجات · @Model.Title</h1><p>الدرجة القصوى: @Model.Maximum — أدخل صفرًا للدرجة الصفرية. الحقل الفارغ يترك الدرجة الحالية دون تغيير.</p></div></div>
+@if(Model.Success is not null){<p role="status" class="badge success">@Model.Success</p>}
+<form method="post" class="panel"><div asp-validation-summary="All" role="alert" style="color:#b52a39"></div>
+<div class="table-wrap"><table><thead><tr><th>الطالب</th><th>المعرّف الجامعي</th><th>الدرجة</th></tr></thead><tbody>
+@foreach(var student in Model.Students){<tr><td>@student.Name</td><td>@student.UniversityId</td><td><input asp-for="Scores[student.Id]" type="number" min="0" max="@Model.Maximum.ToString(System.Globalization.CultureInfo.InvariantCulture)" step="0.01" aria-label="درجة @student.Name" class="search"/></td></tr>}
+</tbody></table></div>
+@if(Model.Students.Count>0){<button class="primary" type="submit" style="margin-top:20px">حفظ الدرجات</button>}else{<p>لا يوجد طلاب مسجلون نشطون في هذه الشعبة.</p>}
+</form></main></body></html>

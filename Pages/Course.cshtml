@@ -1,0 +1,31 @@
+@*
+تفاصيل الشعبة والتقييمات؛ الأزرار والدرجات المعروضة تعتمد على دور المستخدم.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page "/Courses/{id:int}"
+@model SmartFollowUp.Pages.CourseModel
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>@Model.CourseName | Smart Follow-up</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/></head>
+<body>
+<header class="topbar"><a href="/#courses" class="text-button">→ العودة إلى المقررات والتقييمات</a><span>@User.Identity?.Name</span></header>
+<main class="page-section">
+<div class="page-heading"><div><p class="eyebrow">تفاصيل المقرر · @Model.Code</p><h1>@Model.CourseName</h1><p class="muted">الشعبة @Model.Section · الفصل @Model.Semester</p></div><span class="badge neutral">@(Model.IsStudent ? "سجلي في المقرر" : "الشعبة المسندة إليّ")</span></div>
+<div class="stats">
+@if(Model.CanAssess){<a class="primary" href="/Courses/@RouteData.Values["id"]/Assessments/New">+ إضافة اختبار أو تقييم</a>}
+<article><span>عضو هيئة التدريس</span><strong>@Model.Instructor</strong><small>المسؤول عن الشعبة</small></article>
+<article><span>الساعات الأكاديمية</span><strong>@Model.CreditHours</strong><small>@Model.Code</small></article>
+<article><span>التقييمات المسجلة</span><strong>@Model.Assessments.Count</strong><small>حسب السجلات الحالية</small></article>
+<article><span>@(Model.IsStudent ? "أدائي في التقييمات المرصودة" : "متوسط أداء الشعبة")</span><strong>@(Model.Average.HasValue ? Model.Average.Value.ToString("0.#") + "%" : "لم ترصد درجات")</strong><small>متوسط مرجّح بأوزان التقييمات المرصودة</small></article>
+</div>
+<article class="panel table-panel"><div class="panel-head"><div><h2>التقييمات والدرجات</h2><p>@(Model.IsStudent ? "درجاتك المسجلة لهذا المقرر" : "متوسط درجات الطلاب لكل تقييم في الشعبة")</p></div></div>
+@if(Model.Assessments.Count == 0) { <p style="padding:20px">لم تُضف تقييمات لهذه الشعبة بعد.</p> }
+else { <div class="table-wrap"><table><thead><tr><th>التقييم</th><th>النوع</th><th>التاريخ</th><th>الوزن</th><th>@(Model.IsStudent ? "درجتي" : "متوسط الشعبة")</th><th>الحالة</th></tr></thead><tbody>
+@foreach(var assessment in Model.Assessments) {
+@if(Model.CanGrade){<tr><td colspan="6"><a href="/Assessments/@assessment.Id/Grades" class="text-button">إدخال / تعديل درجات @assessment.Title ←</a></td></tr>}
+<tr><td><b>@assessment.Title</b></td><td>@Model.TypeLabel(assessment.Type)</td><td>@assessment.Date</td><td>@assessment.Weight%</td><td>@(assessment.Score.HasValue ? assessment.Score.Value.ToString("0.#") + " / " + assessment.MaxScore.ToString("0.#") : "—")</td><td><span class="badge @(assessment.Score.HasValue ? "success" : "neutral")">@(assessment.Score.HasValue ? "مرصودة" : "بانتظار الرصد")</span></td></tr>
+}
+</tbody></table></div> }
+</article><p class="muted" style="margin-top:18px">المؤشر يعكس التقييمات المرصودة فقط، وليس الدرجة النهائية للمقرر. قد تُضاف تقييمات أخرى خلال الفصل.</p>
+</main><script src="~/js/table-tools.js" asp-append-version="true"></script></body></html>

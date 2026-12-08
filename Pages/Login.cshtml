@@ -1,0 +1,27 @@
+@*
+واجهة الدخول بالمعرّف أو البريد؛ الحسابات الظاهرة للعرض التجريبي فقط.
+التعليقات بصيغة Razor لا تُرسل إلى المتصفح. القيم المعروضة بـ @ تُرمّز افتراضيًا لحماية النص.
+ملف cshtml مسؤول عن العرض، والملف cshtml.cs المصاحب مسؤول عن المعالجة والصلاحيات.
+*@
+@page
+@model SmartFollowUp.Pages.LoginModel
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>تسجيل الدخول | Smart Follow-up</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/><link rel="stylesheet" href="~/css/login.css" asp-append-version="true"/></head>
+<body class="login-page">
+<main class="login-layout">
+<section class="login-intro"><div class="brand"><img class="platform-logo" src="~/images/smart-follow-up-logo.png" asp-append-version="true" width="80" height="80" alt=""/><span>Smart<br><b>Follow-up</b></span></div><p class="login-kicker">رحلتك الأكاديمية، بصورة أوضح</p><h1>كل خطوة نحو النجاح<br/>تبدأ بمتابعة.</h1><p>درجاتك، تقدمك، وفرص التحسن في مكان واحد.<br/>سجّل دخولك للوصول إلى مساحة المتابعة الخاصة بك.</p><div class="login-note">منصة المتابعة الأكاديمية الذكية</div></section>
+<section class="login-card"><p class="eyebrow">مرحبًا بعودتك</p><h2>تسجيل الدخول</h2><p class="muted">استخدم معرّفك الجامعي أو بريدك الإلكتروني.</p>
+<form method="post">
+<div asp-validation-summary="All" class="login-errors" role="alert"></div>
+<label asp-for="Identifier">المعرّف الجامعي أو البريد الإلكتروني</label><input asp-for="Identifier" autocomplete="username" placeholder="20260001 أو student@example.test" required dir="auto"/>
+<label asp-for="Password">كلمة المرور</label><input asp-for="Password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required/>
+<button class="text-button" type="button" onclick="const p=document.getElementById('Password');p.type=p.type==='password'?'text':'password';this.textContent=p.type==='password'?'إظهار كلمة المرور':'إخفاء كلمة المرور'">إظهار كلمة المرور</button>
+<button class="primary" type="submit">تسجيل الدخول ←</button>
+</form>
+<details class="demo-accounts"><summary>حسابات تجربة المنصة</summary><p>كلمة المرور لجميع الحسابات: <b dir="ltr">Demo@2026!</b></p><ul><li>طالب: <b>20260001</b> · <span dir="ltr">student@example.test</span></li><li>مدرس: <b>20260002</b> · <span dir="ltr">instructor@example.test</span></li><li>مرشد: <b>20260003</b> · <span dir="ltr">advisor@example.test</span></li><li>مدير: <b>20260004</b> · <span dir="ltr">admin@example.test</span></li></ul></details>
+<details class="demo-accounts" open><summary>الطلاب المضافون للاختبار</summary><p>اختر الطالب لتعبئة معرّفه، ثم أدخل كلمة المرور <b dir="ltr">Demo@2026!</b> مع مراعاة الحروف الكبيرة وعلامة التعجب.</p><div style="display:grid;gap:8px">
+@{var names=new[]{"سارة محمد","أحمد علي","نورة سالم","خالد حسن","ريم عبدالله","عمر فهد","لينا يوسف","ماجد إبراهيم"};}
+@for(int i=1;i<=8;i++){var identifier=$"2026900{i}";<button class="secondary" type="button" data-identifier="@identifier" onclick="document.getElementById('Identifier').value=this.dataset.identifier;document.getElementById('Password').focus()">@names[i-1] · <span dir="ltr">@identifier</span><small style="display:block" dir="ltr">demo.student@(i)@@example.test</small></button>}
+</div></details>
+</section></main></body></html>

@@ -1,0 +1,17 @@
+@page
+@model SmartFollowUp.Pages.InquiriesModel
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>الاستفسارات الخاصة</title><link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/><link rel="stylesheet" href="~/css/inquiries.css" asp-append-version="true"/></head><body>
+<header class="topbar"><a href="/">العودة إلى لوحة المتابعة</a><span>@User.Identity?.Name</span></header>
+<main class="page-section"><h1>الاستفسارات</h1><p class="muted">محادثة خاصة بين الطالب ومرشده المرتبط به. آخر 100 رسالة؛ اضغط تحديث لرؤية الردود الجديدة.</p>
+@if(!Request.IsHttps){<p role="alert" class="panel">الاتصال الحالي HTTP غير مشفر أثناء النقل. استخدم HTTPS قبل إرسال معلومات حساسة.</p>}
+<div class="inquiries-layout"><aside class="panel"><h2>@(User.IsInRole("student")?"مرشدك الأكاديمي":"محادثات الطلاب")</h2>
+@foreach(var contact in Model.Contacts){<a class="inquiry-contact" aria-current="@(contact==Model.Selected?"page":null)" asp-page="/Inquiries" asp-route-StudentId="@contact.StudentId" asp-route-AdvisorId="@contact.AdvisorId">@contact.Name</a>}
+@if(Model.Contacts.Count==0){<p>لا يوجد ربط إرشادي لحسابك. تواصل مع مدير النظام لتعيينه.</p>}
+</aside><section class="panel inquiry-chat">
+@if(Model.Selected is not null){<header class="inquiry-header"><span class="inquiry-avatar" aria-hidden="true">@Model.Selected.Name.FirstOrDefault()</span><div><h2>@Model.Selected.Name</h2><small>محادثة إرشادية خاصة · آخر 100 رسالة</small></div><a class="inquiry-refresh" asp-page="/Inquiries" asp-route-StudentId="@Model.StudentId" asp-route-AdvisorId="@Model.AdvisorId">تحديث</a></header>
+<div class="inquiry-messages" id="inquiryMessages" tabindex="0" aria-label="سجل المحادثة">
+@if(Model.Messages.Count==0){<p class="muted">ابدأ المحادثة بكتابة استفسارك.</p>}
+@foreach(var message in Model.Messages){<article class="inquiry-message @(message.Mine?"mine":"")"><strong>@(message.Mine?"أنت":Model.Selected.Name)</strong><p>@message.Text</p><small>@message.Date UTC</small></article>}
+</div><form method="post" class="inquiry-composer"><input type="hidden" asp-for="StudentId"/><input type="hidden" asp-for="AdvisorId"/><div asp-validation-summary="All" role="alert"></div><div class="inquiry-compose-row"><label class="inquiry-input"><span class="visually-hidden">رسالتك</span><textarea asp-for="Body" placeholder="اكتب رسالتك هنا…" maxlength="4000" required rows="1" aria-describedby="composeHint"></textarea></label><button class="inquiry-send" type="submit" aria-label="إرسال الرسالة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3 3 12l18 9-4-9 4-9ZM3 12h14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>إرسال</span></button></div><small id="composeHint">Enter للإرسال · Shift + Enter لسطر جديد</small></form>
+}
+</section></div><p class="inquiry-privacy muted">النصوص مشفرة في قاعدة البيانات. هذا ليس تشفيرًا من طرف إلى طرف؛ الخادم يفكها للعرض، ولا تُرسل إلى المساعد الأكاديمي.</p></main><script src="~/js/inquiries.js" asp-append-version="true"></script></body></html>
